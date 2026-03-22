@@ -1,0 +1,2062 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Job Notification Tracker – KodNest Premium Build System</title>
+    <style>
+      :root {
+        --kn-color-bg: #F7F6F3;
+        --kn-color-text: #111111;
+        --kn-color-accent: #8B0000;
+
+        --kn-space-1: 8px;
+        --kn-space-2: 16px;
+        --kn-space-3: 24px;
+        --kn-space-4: 40px;
+        --kn-space-5: 64px;
+
+        --kn-radius-sm: 4px;
+
+        --kn-transition-fast: 150ms ease-in-out;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background-color: var(--kn-color-bg);
+        color: var(--kn-color-text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      /* Top navigation bar */
+
+      .top-bar {
+        border-bottom: 1px solid rgba(17, 17, 17, 0.08);
+        background-color: var(--kn-color-bg);
+      }
+
+      .top-bar__inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: var(--kn-space-2);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--kn-space-2);
+      }
+
+      .top-bar__brand {
+        font-size: 16px;
+        font-weight: 500;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: var(--kn-space-3);
+      }
+
+      .nav__link {
+        position: relative;
+        font-size: 14px;
+        text-decoration: none;
+        color: rgba(17, 17, 17, 0.8);
+        padding-bottom: 4px;
+        transition: color var(--kn-transition-fast), border-color var(--kn-transition-fast);
+        border-bottom: 2px solid transparent;
+      }
+
+      .nav__link:hover {
+        color: var(--kn-color-text);
+      }
+
+      .nav__link--active {
+        color: var(--kn-color-text);
+        border-bottom-color: var(--kn-color-accent);
+      }
+
+      /* Mobile navigation */
+
+      .nav-toggle {
+        display: none;
+        border: 1px solid rgba(17, 17, 17, 0.16);
+        background: transparent;
+        border-radius: var(--kn-radius-sm);
+        padding: 6px;
+        cursor: pointer;
+      }
+
+      .nav-toggle__bar {
+        display: block;
+        width: 18px;
+        height: 2px;
+        background-color: var(--kn-color-text);
+        margin: 3px 0;
+        transition: background-color var(--kn-transition-fast);
+      }
+
+      @media (max-width: 768px) {
+        .top-bar__inner {
+          padding-inline: var(--kn-space-2);
+        }
+
+        .nav {
+          position: absolute;
+          top: 56px;
+          left: 0;
+          right: 0;
+          padding: var(--kn-space-2) var(--kn-space-2) var(--kn-space-3);
+          flex-direction: column;
+          gap: var(--kn-space-2);
+          background-color: var(--kn-color-bg);
+          border-bottom: 1px solid rgba(17, 17, 17, 0.08);
+          display: none;
+        }
+
+        .nav--open {
+          display: flex;
+        }
+
+        .nav-toggle {
+          display: inline-flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+        }
+      }
+
+      /* Page content */
+
+      main {
+        flex: 1;
+      }
+
+      .page {
+        max-width: 720px;
+        margin: var(--kn-space-5) auto;
+        padding: 0 var(--kn-space-2);
+      }
+
+      .page--landing {
+        margin-top: var(--kn-space-5);
+        margin-bottom: var(--kn-space-5);
+      }
+
+      .page__heading {
+        font-family: "Georgia", "Times New Roman", serif;
+        font-size: 32px;
+        line-height: 1.2;
+        margin: 0 0 var(--kn-space-2);
+      }
+
+      .page__subtext {
+        font-size: 16px;
+        line-height: 1.7;
+        color: rgba(17, 17, 17, 0.6);
+        margin: 0;
+      }
+
+      .page__actions {
+        margin-top: var(--kn-space-3);
+      }
+
+      .settings-form {
+        margin-top: var(--kn-space-4);
+        display: grid;
+        gap: var(--kn-space-3);
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--kn-space-1);
+      }
+
+      .field__label {
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .field__control {
+        padding: 8px 12px;
+        border-radius: var(--kn-radius-sm);
+        border: 1px solid rgba(17, 17, 17, 0.16);
+        background-color: var(--kn-color-bg);
+        font-size: 14px;
+        font-family: inherit;
+      }
+
+      .field__control:focus {
+        outline: none;
+        border-color: var(--kn-color-accent);
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 16px;
+        border-radius: var(--kn-radius-sm);
+        border: 1px solid transparent;
+        font-size: 14px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background-color var(--kn-transition-fast), color var(--kn-transition-fast), border-color var(--kn-transition-fast);
+      }
+
+      .button--primary {
+        background-color: var(--kn-color-accent);
+        border-color: var(--kn-color-accent);
+        color: var(--kn-color-bg);
+      }
+
+      .button--primary:hover {
+        background-color: #6f0000;
+        border-color: #6f0000;
+      }
+
+      /* Dashboard & jobs */
+
+      .jobs-header {
+        margin-bottom: var(--kn-space-3);
+      }
+
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--kn-space-2);
+        margin-top: var(--kn-space-3);
+        margin-bottom: var(--kn-space-3);
+      }
+
+      .filter-bar__group {
+        min-width: 160px;
+        flex: 1 1 160px;
+      }
+
+      .filter-bar__label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: rgba(17, 17, 17, 0.6);
+        margin-bottom: 4px;
+      }
+
+      .filter-bar__control {
+        width: 100%;
+      }
+
+      .filter-bar__control.field__control {
+        padding-right: 32px;
+      }
+
+      .jobs-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--kn-space-3);
+        margin-top: var(--kn-space-3);
+      }
+
+      .job-card {
+        border-radius: var(--kn-radius-sm);
+        border: 1px solid rgba(17, 17, 17, 0.08);
+        padding: var(--kn-space-3);
+        background-color: var(--kn-color-bg);
+        display: flex;
+        flex-direction: column;
+        gap: var(--kn-space-2);
+      }
+
+      .job-card__header {
+        display: flex;
+        flex-direction: column;
+        gap: var(--kn-space-1);
+      }
+
+      .job-card__title {
+        font-family: "Georgia", "Times New Roman", serif;
+        font-size: 20px;
+        margin: 0;
+      }
+
+      .job-card__company {
+        font-size: 14px;
+        color: rgba(17, 17, 17, 0.8);
+      }
+
+      .job-card__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--kn-space-1);
+        font-size: 13px;
+        color: rgba(17, 17, 17, 0.7);
+      }
+
+      .job-card__meta-item::before {
+        content: "•";
+        margin: 0 4px 0 0;
+      }
+
+      .job-card__meta-item:first-child::before {
+        content: "";
+        margin: 0;
+      }
+
+      .job-card__footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--kn-space-2);
+      }
+
+      .job-card__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--kn-space-2);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        padding: 2px 10px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        border: 1px solid rgba(17, 17, 17, 0.16);
+        color: rgba(17, 17, 17, 0.8);
+      }
+
+      .badge--source {
+        border-color: rgba(139, 0, 0, 0.4);
+        color: var(--kn-color-accent);
+      }
+
+      .job-card__posted {
+        font-size: 13px;
+        color: rgba(17, 17, 17, 0.6);
+      }
+
+      .button--secondary {
+        background-color: transparent;
+        border-color: var(--kn-color-accent);
+        color: var(--kn-color-accent);
+      }
+
+      .button--secondary:hover {
+        background-color: rgba(139, 0, 0, 0.06);
+      }
+
+      .button--ghost {
+        background-color: transparent;
+        border-color: transparent;
+        color: var(--kn-color-accent);
+      }
+
+      .button--ghost:hover {
+        background-color: rgba(139, 0, 0, 0.06);
+      }
+
+      .empty-state {
+        border-radius: var(--kn-radius-sm);
+        border: 1px dashed rgba(17, 17, 17, 0.16);
+        padding: var(--kn-space-4);
+        text-align: left;
+      }
+
+      .empty-state__title {
+        font-family: "Georgia", "Times New Roman", serif;
+        font-size: 20px;
+        margin: 0 0 var(--kn-space-1);
+      }
+
+      .empty-state__body {
+        font-size: 15px;
+        line-height: 1.7;
+        color: rgba(17, 17, 17, 0.7);
+        margin: 0;
+      }
+
+      /* Modal */
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(17, 17, 17, 0.32);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--kn-space-3);
+        z-index: 20;
+      }
+
+      .modal {
+        max-width: 640px;
+        width: 100%;
+        background-color: var(--kn-color-bg);
+        border-radius: var(--kn-radius-sm);
+        border: 1px solid rgba(17, 17, 17, 0.16);
+        padding: var(--kn-space-3);
+      }
+
+      .modal__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: var(--kn-space-2);
+        margin-bottom: var(--kn-space-2);
+      }
+
+      .modal__title {
+        font-family: "Georgia", "Times New Roman", serif;
+        font-size: 20px;
+        margin: 0;
+      }
+
+      .modal__subtitle {
+        font-size: 14px;
+        color: rgba(17, 17, 17, 0.7);
+        margin: 4px 0 0;
+      }
+
+      .modal__close {
+        padding: 4px 8px;
+      }
+
+      .modal__body {
+        margin-top: var(--kn-space-2);
+        font-size: 14px;
+        line-height: 1.7;
+        color: rgba(17, 17, 17, 0.9);
+      }
+
+      .modal__description {
+        white-space: pre-line;
+        margin-bottom: var(--kn-space-3);
+      }
+
+      .skills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--kn-space-1);
+      }
+
+      .skills__item {
+        border-radius: 999px;
+        background-color: rgba(17, 17, 17, 0.04);
+        border: 1px solid rgba(17, 17, 17, 0.08);
+        padding: 2px 10px;
+        font-size: 12px;
+      }
+
+      @media (max-width: 640px) {
+        .job-card__footer {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <div class="top-bar__inner">
+          <div class="top-bar__brand">Job Notification Tracker</div>
+          <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+            <span class="nav-toggle__bar"></span>
+            <span class="nav-toggle__bar"></span>
+            <span class="nav-toggle__bar"></span>
+          </button>
+          <nav class="nav" data-nav>
+            <a href="#/dashboard" class="nav__link" data-route-link="/dashboard">Dashboard</a>
+            <a href="#/saved" class="nav__link" data-route-link="/saved">Saved</a>
+            <a href="#/digest" class="nav__link" data-route-link="/digest">Digest</a>
+            <a href="#/settings" class="nav__link" data-route-link="/settings">Settings</a>
+            <a href="#/proof" class="nav__link" data-route-link="/proof">Proof</a>
+          </nav>
+        </div>
+      </header>
+
+      <main id="app-main" aria-live="polite"></main>
+    </div>
+
+    <script>
+      (function () {
+        const mainEl = document.getElementById("app-main");
+        const navEl = document.querySelector("[data-nav]");
+        const navToggle = document.querySelector(".nav-toggle");
+        const navLinks = document.querySelectorAll("[data-route-link]");
+
+        const routes = ["/", "/dashboard", "/saved", "/digest", "/settings", "/proof"];
+        const STORAGE_KEY = "job-notification-tracker-saved";
+
+        const JOBS = [
+          {
+            id: "JNT-001",
+            title: "SDE Intern",
+            company: "Amazon India",
+            location: "Bengaluru, Karnataka",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Java", "Data Structures", "Algorithms", "AWS"],
+            source: "LinkedIn",
+            postedDaysAgo: 1,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://www.amazon.jobs/en/jobs/123456/sde-intern-bangalore",
+            description: `Join the marketplace team as an SDE Intern.\nWork closely with senior engineers to design and build microservices.\nGain hands-on experience with Java, AWS, and distributed systems.\nIdeal for final-year students with strong problem-solving skills.`
+          },
+          {
+            id: "JNT-002",
+            title: "Graduate Engineer Trainee",
+            company: "Infosys",
+            location: "Mysuru, Karnataka",
+            mode: "Onsite",
+            experience: "0-1",
+            skills: ["Java", "SQL", "Object-Oriented Programming"],
+            source: "Naukri",
+            postedDaysAgo: 3,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.infosys.com/job/GET-2025",
+            description: `Work on enterprise application development for global clients.\nParticipate in training on Java, databases, and SDLC best practices.\nCollaborate with cross-functional teams in an agile environment.\nSuitable for recent graduates with strong fundamentals.`
+          },
+          {
+            id: "JNT-003",
+            title: "Junior Backend Developer",
+            company: "Razorpay",
+            location: "Bengaluru, Karnataka",
+            mode: "Hybrid",
+            experience: "1-3",
+            skills: ["Java", "Spring Boot", "REST APIs", "PostgreSQL"],
+            source: "LinkedIn",
+            postedDaysAgo: 0,
+            salaryRange: "10–18 LPA",
+            applyUrl: "https://razorpay.com/careers/backend-developer",
+            description: `Contribute to payment processing services with high availability.\nImplement REST APIs, write clean code, and participate in code reviews.\nWork closely with product managers to ship reliable features.\nGreat fit for engineers with strong backend experience in Java or Kotlin.`
+          },
+          {
+            id: "JNT-004",
+            title: "Frontend Intern",
+            company: "Flipkart",
+            location: "Bengaluru, Karnataka",
+            mode: "Remote",
+            experience: "Fresher",
+            skills: ["JavaScript", "React", "HTML", "CSS"],
+            source: "Indeed",
+            postedDaysAgo: 2,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://www.flipkartcareers.com/frontend-intern",
+            description: `Help build customer-facing features for the Flipkart web app.\nTranslate design specs into responsive React components.\nCollaborate with design and product teams in daily standups.\nIdeal for students with solid React fundamentals and side projects.`
+          },
+          {
+            id: "JNT-005",
+            title: "QA Intern",
+            company: "Zoho",
+            location: "Chennai, Tamil Nadu",
+            mode: "Onsite",
+            experience: "Fresher",
+            skills: ["Manual Testing", "Test Cases", "Bug Reporting"],
+            source: "Naukri",
+            postedDaysAgo: 5,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://careers.zoho.com/jobs/qa-intern",
+            description: `Assist in testing SaaS products across web and mobile.\nPrepare test scenarios, execute test cases, and log defects.\nWork with developers to clarify issues and verify fixes.\nGood for candidates attentive to detail and documentation.`
+          },
+          {
+            id: "JNT-006",
+            title: "Data Analyst Intern",
+            company: "Swiggy",
+            location: "Bengaluru, Karnataka",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["SQL", "Excel", "Python", "Data Visualization"],
+            source: "LinkedIn",
+            postedDaysAgo: 4,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://careers.swiggy.com/data-analyst-intern",
+            description: `Support analytics for operations and customer experience.\nWrite SQL queries, build dashboards, and analyze performance trends.\nPartner with analysts and business stakeholders on daily metrics.\nIdeal for candidates comfortable with data and storytelling.`
+          },
+          {
+            id: "JNT-007",
+            title: "Java Developer (0-1)",
+            company: "TCS",
+            location: "Pune, Maharashtra",
+            mode: "Onsite",
+            experience: "0-1",
+            skills: ["Java", "Spring", "REST APIs"],
+            source: "Naukri",
+            postedDaysAgo: 6,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.tcs.com/java-developer-0-1",
+            description: `Develop and maintain backend services for enterprise clients.\nWork on bug fixes, enhancements, and performance improvements.\nParticipate in design discussions and code reviews.\nSuited for entry-level engineers with good Java skills.`
+          },
+          {
+            id: "JNT-008",
+            title: "Python Developer (Fresher)",
+            company: "Wipro",
+            location: "Hyderabad, Telangana",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Python", "Django", "REST APIs"],
+            source: "Indeed",
+            postedDaysAgo: 7,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.wipro.com/python-developer-fresher",
+            description: `Build and support internal tools using Python and Django.\nImplement APIs, integrate with databases, and write unit tests.\nCollaborate with senior engineers and business teams.\nGreat role for freshers with Python projects or internships.`
+          },
+          {
+            id: "JNT-009",
+            title: "React Developer (1-3)",
+            company: "Freshworks",
+            location: "Chennai, Tamil Nadu",
+            mode: "Hybrid",
+            experience: "1-3",
+            skills: ["React", "TypeScript", "Redux", "REST APIs"],
+            source: "LinkedIn",
+            postedDaysAgo: 2,
+            salaryRange: "6–10 LPA",
+            applyUrl: "https://careers.freshworks.com/react-developer",
+            description: `Own front-end modules for customer-facing SaaS products.\nWrite reusable React components with TypeScript and testing.\nWork with designers to deliver accessible, responsive interfaces.\nIdeal for engineers with production React experience.`
+          },
+          {
+            id: "JNT-010",
+            title: "SDE Intern",
+            company: "CRED",
+            location: "Bengaluru, Karnataka",
+            mode: "Remote",
+            experience: "Fresher",
+            skills: ["Go", "Microservices", "PostgreSQL"],
+            source: "LinkedIn",
+            postedDaysAgo: 0,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://careers.cred.club/sde-intern",
+            description: `Contribute to consumer fintech products at scale.\nWork with mentors on backend services in Go.\nLearn modern engineering practices and production readiness.\nBest suited for self-driven final-year students.`
+          },
+          {
+            id: "JNT-011",
+            title: "Graduate Engineer Trainee",
+            company: "Accenture",
+            location: "Gurugram, Haryana",
+            mode: "Hybrid",
+            experience: "0-1",
+            skills: ["Java", "Cloud Basics", "REST"],
+            source: "Naukri",
+            postedDaysAgo: 8,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://www.accenture.com/in-en/careers/graduate-trainee",
+            description: `Join a global delivery team working on enterprise systems.\nParticipate in training on cloud-native architectures.\nSupport implementation, testing, and deployment activities.\nSuitable for graduates open to learning multiple technologies.`
+          },
+          {
+            id: "JNT-012",
+            title: "Junior Backend Developer",
+            company: "Juspay",
+            location: "Bengaluru, Karnataka",
+            mode: "Remote",
+            experience: "1-3",
+            skills: ["Java", "Kotlin", "Functional Programming"],
+            source: "LinkedIn",
+            postedDaysAgo: 4,
+            salaryRange: "10–18 LPA",
+            applyUrl: "https://juspay.in/careers/backend-developer",
+            description: `Build highly reliable payment processing services.\nWork on latency-sensitive code and transaction safety.\nCollaborate with senior engineers on design decisions.\nGood for engineers comfortable with backend fundamentals.`
+          },
+          {
+            id: "JNT-013",
+            title: "Frontend Intern",
+            company: "PhonePe",
+            location: "Bengaluru, Karnataka",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["React", "TypeScript", "CSS"],
+            source: "Indeed",
+            postedDaysAgo: 6,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://www.phonepe.com/careers/frontend-intern",
+            description: `Implement UI flows for consumer payments.\nWork on responsive layouts and performance optimizations.\nPair with UI engineers and designers on daily tasks.\nIdeal for interns who ship polished front-end experiences.`
+          },
+          {
+            id: "JNT-014",
+            title: "QA Intern",
+            company: "Capgemini",
+            location: "Pune, Maharashtra",
+            mode: "Onsite",
+            experience: "Fresher",
+            skills: ["Test Cases", "Selenium", "Regression Testing"],
+            source: "Naukri",
+            postedDaysAgo: 9,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://careers.capgemini.com/qa-intern",
+            description: `Support quality assurance for enterprise web applications.\nCreate and execute manual and automated test scripts.\nCollaborate with developers to triage and resolve defects.\nGreat for freshers exploring QA as a career path.`
+          },
+          {
+            id: "JNT-015",
+            title: "Data Analyst Intern",
+            company: "Paytm",
+            location: "Noida, Uttar Pradesh",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["SQL", "Python", "Tableau", "Excel"],
+            source: "LinkedIn",
+            postedDaysAgo: 5,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://paytm.com/careers/data-analyst-intern",
+            description: `Analyze payments and user behavior data.\nBuild dashboards for product and risk teams.\nPresent insights in weekly business reviews.\nGood role for analytically strong students.`
+          },
+          {
+            id: "JNT-016",
+            title: "Java Developer (0-1)",
+            company: "Cognizant",
+            location: "Kolkata, West Bengal",
+            mode: "Onsite",
+            experience: "0-1",
+            skills: ["Java", "Spring Boot", "MySQL"],
+            source: "Indeed",
+            postedDaysAgo: 4,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.cognizant.com/java-developer-fresher",
+            description: `Work on maintenance and enhancement of enterprise apps.\nFix production issues under guidance of senior developers.\nWrite unit tests and update technical documentation.\nSuitable for engineers starting in services projects.`
+          },
+          {
+            id: "JNT-017",
+            title: "Python Developer (Fresher)",
+            company: "IBM India",
+            location: "Bengaluru, Karnataka",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Python", "Flask", "APIs"],
+            source: "LinkedIn",
+            postedDaysAgo: 2,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.ibm.com/python-developer-fresher",
+            description: `Contribute to internal tools and automation.\nDevelop small services and scripts using Python.\nCollaborate with global teams across time zones.\nGreat stepping stone into enterprise engineering.`
+          },
+          {
+            id: "JNT-018",
+            title: "React Developer (1-3)",
+            company: "Zoho",
+            location: "Chennai, Tamil Nadu",
+            mode: "Onsite",
+            experience: "1-3",
+            skills: ["React", "JavaScript", "HTML", "CSS"],
+            source: "Naukri",
+            postedDaysAgo: 7,
+            salaryRange: "6–10 LPA",
+            applyUrl: "https://careers.zoho.com/react-developer",
+            description: `Build UI components for SaaS products used globally.\nEnsure cross-browser compatibility and performance.\nWork closely with product managers and designers.\nIdeal for developers who own features end to end.`
+          },
+          {
+            id: "JNT-019",
+            title: "SDE Intern",
+            company: "Oracle India",
+            location: "Hyderabad, Telangana",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Java", "Data Structures", "SQL"],
+            source: "LinkedIn",
+            postedDaysAgo: 3,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://careers.oracle.com/sde-intern",
+            description: `Support development of database and cloud services.\nFix bugs, write tests, and improve internal tools.\nLearn engineering practices from a seasoned team.\nGood fit for students strong in core CS subjects.`
+          },
+          {
+            id: "JNT-020",
+            title: "Graduate Engineer Trainee",
+            company: "SAP Labs India",
+            location: "Bengaluru, Karnataka",
+            mode: "Onsite",
+            experience: "0-1",
+            skills: ["Java", "OOP", "SQL"],
+            source: "Indeed",
+            postedDaysAgo: 8,
+            salaryRange: "6–10 LPA",
+            applyUrl: "https://jobs.sap.com/graduate-engineer-trainee",
+            description: `Join a product engineering team at SAP Labs.\nParticipate in structured learning on SAP technologies.\nContribute to feature development under mentorship.\nIdeal for strong academic performers.`
+          },
+          {
+            id: "JNT-021",
+            title: "Junior Backend Developer",
+            company: "StackRoute Labs",
+            location: "Bengaluru, Karnataka",
+            mode: "Remote",
+            experience: "1-3",
+            skills: ["Node.js", "Express", "MongoDB"],
+            source: "LinkedIn",
+            postedDaysAgo: 1,
+            salaryRange: "6–10 LPA",
+            applyUrl: "https://stackroutelabs.com/careers/junior-backend",
+            description: `Build APIs for learning and assessment platforms.\nWrite clean, testable Node.js services.\nCollaborate with front-end teams to define contracts.\nSuited for developers with startup experience.`
+          },
+          {
+            id: "JNT-022",
+            title: "Frontend Intern",
+            company: "CodeSphere",
+            location: "Pune, Maharashtra",
+            mode: "Remote",
+            experience: "Fresher",
+            skills: ["React", "Tailwind CSS", "JavaScript"],
+            source: "Naukri",
+            postedDaysAgo: 2,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://codesphere.in/careers/frontend-intern",
+            description: `Help deliver UI for a B2B SaaS dashboard.\nImplement reusable components and simple state management.\nWork closely with a small, fast-moving engineering team.\nGood for interns comfortable with modern front-end stacks.`
+          },
+          {
+            id: "JNT-023",
+            title: "QA Intern",
+            company: "PixelQuotient",
+            location: "Hyderabad, Telangana",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Manual Testing", "JIRA", "API Testing"],
+            source: "Indeed",
+            postedDaysAgo: 4,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://pixelquotient.com/careers/qa-intern",
+            description: `Test web and mobile experiences for international clients.\nWrite clear bug reports with reproduction steps.\nValidate fixes and participate in regression cycles.\nIdeal for detail-oriented freshers.`
+          },
+          {
+            id: "JNT-024",
+            title: "Data Analyst Intern",
+            company: "DeltaStack Analytics",
+            location: "Gurugram, Haryana",
+            mode: "Onsite",
+            experience: "Fresher",
+            skills: ["SQL", "Power BI", "Python"],
+            source: "LinkedIn",
+            postedDaysAgo: 5,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://deltastack.in/careers/data-analyst-intern",
+            description: `Support analytics for SaaS and fintech clients.\nClean datasets, create dashboards, and present findings.\nWork under guidance of senior data analysts.\nGreat for analytically inclined graduates.`
+          },
+          {
+            id: "JNT-025",
+            title: "Java Developer (0-1)",
+            company: "Infosys",
+            location: "Pune, Maharashtra",
+            mode: "Hybrid",
+            experience: "0-1",
+            skills: ["Java", "Spring Boot", "REST APIs"],
+            source: "Naukri",
+            postedDaysAgo: 6,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.infosys.com/java-developer-pune",
+            description: `Work on microservices for banking and retail clients.\nFix defects, implement change requests, and write tests.\nParticipate in daily standups and sprint planning.\nSuited for early-career backend engineers.`
+          },
+          {
+            id: "JNT-026",
+            title: "Python Developer (Fresher)",
+            company: "Capgemini",
+            location: "Mumbai, Maharashtra",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Python", "Pandas", "APIs"],
+            source: "Indeed",
+            postedDaysAgo: 5,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.capgemini.com/python-fresher",
+            description: `Develop scripts and automation tools for internal teams.\nIntegrate APIs and handle data processing tasks.\nWork within a supportive, structured environment.\nIdeal for freshers who enjoy scripting and automation.`
+          },
+          {
+            id: "JNT-027",
+            title: "React Developer (1-3)",
+            company: "Freshworks",
+            location: "Hyderabad, Telangana",
+            mode: "Remote",
+            experience: "1-3",
+            skills: ["React", "TypeScript", "Testing Library"],
+            source: "LinkedIn",
+            postedDaysAgo: 3,
+            salaryRange: "6–10 LPA",
+            applyUrl: "https://careers.freshworks.com/react-developer-hyd",
+            description: `Own feature development for SaaS modules.\nWrite tested, maintainable front-end code.\nCollaborate with designers and back-end teams.\nGreat role for React developers moving into product companies.`
+          },
+          {
+            id: "JNT-028",
+            title: "SDE Intern",
+            company: "Paytm",
+            location: "Noida, Uttar Pradesh",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Java", "Microservices", "Kafka"],
+            source: "LinkedIn",
+            postedDaysAgo: 1,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://paytm.com/careers/sde-intern-noida",
+            description: `Help build services for merchant onboarding and payments.\nWork with Java microservices and messaging systems.\nLearn observability and production operations.\nIdeal for final-year students interested in backend systems.`
+          },
+          {
+            id: "JNT-029",
+            title: "Graduate Engineer Trainee",
+            company: "Wipro",
+            location: "Hyderabad, Telangana",
+            mode: "Onsite",
+            experience: "0-1",
+            skills: ["Java", "Testing", "SQL"],
+            source: "Naukri",
+            postedDaysAgo: 9,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.wipro.com/get-hyderabad",
+            description: `Begin your career as a full-stack engineer in a delivery team.\nRotate across modules in development and testing.\nBenefit from structured training and mentorship.\nGood for graduates exploring different roles.`
+          },
+          {
+            id: "JNT-030",
+            title: "Junior Backend Developer",
+            company: "Razorpay",
+            location: "Bengaluru, Karnataka",
+            mode: "Onsite",
+            experience: "1-3",
+            skills: ["Java", "Spring Boot", "MySQL", "Kafka"],
+            source: "LinkedIn",
+            postedDaysAgo: 2,
+            salaryRange: "10–18 LPA",
+            applyUrl: "https://razorpay.com/careers/backend-bangalore",
+            description: `Ship features for merchant settlement and payouts.\nDesign and implement APIs with clear contracts.\nParticipate in on-call rotations and incident reviews.\nSuited for engineers comfortable with production systems.`
+          },
+          {
+            id: "JNT-031",
+            title: "Frontend Intern",
+            company: "Zoho",
+            location: "Chennai, Tamil Nadu",
+            mode: "Onsite",
+            experience: "Fresher",
+            skills: ["JavaScript", "HTML", "CSS"],
+            source: "Indeed",
+            postedDaysAgo: 10,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://careers.zoho.com/frontend-intern",
+            description: `Help maintain and improve product UIs.\nFix UI bugs and enhance existing components.\nCollaborate with full-time engineers daily.\nGreat for interns building confidence in front-end basics.`
+          },
+          {
+            id: "JNT-032",
+            title: "QA Intern",
+            company: "Accenture",
+            location: "Bengaluru, Karnataka",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Manual Testing", "Automation Basics"],
+            source: "LinkedIn",
+            postedDaysAgo: 6,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://www.accenture.com/in-en/careers/qa-intern",
+            description: `Test web and mobile applications for global clients.\nExecute test plans and log issues in tracking tools.\nLearn automation frameworks from senior QA engineers.\nGood entry point into quality engineering.`
+          },
+          {
+            id: "JNT-033",
+            title: "Data Analyst Intern",
+            company: "Flipkart",
+            location: "Bengaluru, Karnataka",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["SQL", "Excel", "Visualization"],
+            source: "LinkedIn",
+            postedDaysAgo: 3,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://www.flipkartcareers.com/data-analyst-intern",
+            description: `Analyze customer behavior and operational metrics.\nPrepare reports for category and growth teams.\nWork with large datasets in a modern data stack.\nSuited for interns with strong analytical skills.`
+          },
+          {
+            id: "JNT-034",
+            title: "Java Developer (0-1)",
+            company: "TCS",
+            location: "Gandhinagar, Gujarat",
+            mode: "Onsite",
+            experience: "0-1",
+            skills: ["Java", "Spring", "REST"],
+            source: "Naukri",
+            postedDaysAgo: 4,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.tcs.com/java-developer-gandhinagar",
+            description: `Develop modules for government and enterprise projects.\nFix bugs, handle change requests, and refactor code.\nLearn delivery processes within large teams.\nSuitable for freshers comfortable with Java.`
+          },
+          {
+            id: "JNT-035",
+            title: "Python Developer (Fresher)",
+            company: "Infosys",
+            location: "Hyderabad, Telangana",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Python", "Django", "REST APIs"],
+            source: "Indeed",
+            postedDaysAgo: 7,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.infosys.com/python-developer-hyd",
+            description: `Work on internal platforms built in Python.\nImplement features and endpoints with guidance.\nWrite tests and documentation for your modules.\nGreat role for new Python developers.`
+          },
+          {
+            id: "JNT-036",
+            title: "React Developer (1-3)",
+            company: "CRED",
+            location: "Bengaluru, Karnataka",
+            mode: "Remote",
+            experience: "1-3",
+            skills: ["React", "TypeScript", "Next.js"],
+            source: "LinkedIn",
+            postedDaysAgo: 2,
+            salaryRange: "10–18 LPA",
+            applyUrl: "https://careers.cred.club/react-developer",
+            description: `Build polished consumer experiences for fintech products.\nCollaborate with design to refine micro-interactions.\nWork in a fast-paced product team with strong engineering practices.\nGood fit for front-end engineers who care about craft.`
+          },
+          {
+            id: "JNT-037",
+            title: "SDE Intern",
+            company: "Freshworks",
+            location: "Chennai, Tamil Nadu",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Java", "Spring", "SQL"],
+            source: "LinkedIn",
+            postedDaysAgo: 1,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://careers.freshworks.com/sde-intern-chennai",
+            description: `Work on core modules of SaaS products.\nFix bugs and build small features with mentorship.\nParticipate in code reviews and team rituals.\nIdeal for final-year students open to backend work.`
+          },
+          {
+            id: "JNT-038",
+            title: "Graduate Engineer Trainee",
+            company: "Cognizant",
+            location: "Chennai, Tamil Nadu",
+            mode: "Onsite",
+            experience: "0-1",
+            skills: ["Java", "Testing", "Databases"],
+            source: "Naukri",
+            postedDaysAgo: 8,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.cognizant.com/get-chennai",
+            description: `Rotate across development and testing roles.\nWork on long-term projects for global clients.\nReceive training and certifications as part of the program.\nSuitable for graduates seeking structured growth.`
+          },
+          {
+            id: "JNT-039",
+            title: "Junior Backend Developer",
+            company: "Juspay",
+            location: "Bengaluru, Karnataka",
+            mode: "Remote",
+            experience: "1-3",
+            skills: ["Java", "Kotlin", "PostgreSQL"],
+            source: "LinkedIn",
+            postedDaysAgo: 3,
+            salaryRange: "10–18 LPA",
+            applyUrl: "https://juspay.in/careers/backend-remote",
+            description: `Own services that power digital payments.\nWrite high-quality, well-tested code.\nCollaborate with product and infrastructure teams.\nGreat for engineers who value reliability.`
+          },
+          {
+            id: "JNT-040",
+            title: "Frontend Intern",
+            company: "Razorpay",
+            location: "Bengaluru, Karnataka",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["React", "JavaScript", "CSS"],
+            source: "Indeed",
+            postedDaysAgo: 4,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://razorpay.com/careers/frontend-intern",
+            description: `Build merchant-facing dashboards and tools.\nImplement design systems in React.\nWork with design and backend teams regularly.\nIdeal for interns with strong front-end portfolios.`
+          },
+          {
+            id: "JNT-041",
+            title: "QA Intern",
+            company: "Flipkart",
+            location: "Bengaluru, Karnataka",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Manual Testing", "API Testing"],
+            source: "LinkedIn",
+            postedDaysAgo: 5,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://www.flipkartcareers.com/qa-intern",
+            description: `Test critical flows in e-commerce journeys.\nWrite, maintain, and execute regression suites.\nCollaborate with engineering and product teams.\nGood starting role for QA careers.`
+          },
+          {
+            id: "JNT-042",
+            title: "Data Analyst Intern",
+            company: "Amazon India",
+            location: "Hyderabad, Telangana",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["SQL", "Python", "Visualization"],
+            source: "LinkedIn",
+            postedDaysAgo: 2,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://www.amazon.jobs/en/jobs/789101/data-analyst-intern",
+            description: `Analyze performance metrics across operations.\nBuild automated reports and dashboards.\nWork in a data-driven environment with clear ownership.\nIdeal for candidates with strong analytical thinking.`
+          },
+          {
+            id: "JNT-043",
+            title: "Java Developer (0-1)",
+            company: "Wipro",
+            location: "Bengaluru, Karnataka",
+            mode: "Onsite",
+            experience: "0-1",
+            skills: ["Java", "Spring", "REST"],
+            source: "Naukri",
+            postedDaysAgo: 7,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.wipro.com/java-developer-bangalore",
+            description: `Join a delivery team building enterprise applications.\nWork on enhancements, bug fixes, and deployments.\nFollow coding standards and review processes.\nSuited for junior developers ready to learn.`
+          },
+          {
+            id: "JNT-044",
+            title: "Python Developer (Fresher)",
+            company: "IBM India",
+            location: "Pune, Maharashtra",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Python", "Flask", "SQL"],
+            source: "Indeed",
+            postedDaysAgo: 8,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.ibm.com/python-developer-pune",
+            description: `Support teams building internal tools.\nWrite APIs and small services as part of larger projects.\nParticipate in design and code review sessions.\nIdeal for freshers interested in backend work.`
+          },
+          {
+            id: "JNT-045",
+            title: "React Developer (1-3)",
+            company: "PhonePe",
+            location: "Bengaluru, Karnataka",
+            mode: "Remote",
+            experience: "1-3",
+            skills: ["React", "TypeScript", "Redux"],
+            source: "LinkedIn",
+            postedDaysAgo: 1,
+            salaryRange: "6–10 LPA",
+            applyUrl: "https://www.phonepe.com/careers/react-developer",
+            description: `Own features across consumer and merchant experiences.\nShip performant and accessible UI components.\nWork in cross-functional squads with clear goals.\nGreat for developers comfortable in product environments.`
+          },
+          {
+            id: "JNT-046",
+            title: "SDE Intern",
+            company: "Paytm",
+            location: "Bengaluru, Karnataka",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Java", "Spring Boot", "MySQL"],
+            source: "LinkedIn",
+            postedDaysAgo: 0,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://paytm.com/careers/sde-intern-bangalore",
+            description: `Work with experienced engineers on core payment flows.\nFix bugs, write tests, and manage small features.\nLearn SDLC in a large-scale fintech environment.\nGreat for students who enjoy backend development.`
+          },
+          {
+            id: "JNT-047",
+            title: "Graduate Engineer Trainee",
+            company: "Accenture",
+            location: "Mumbai, Maharashtra",
+            mode: "Hybrid",
+            experience: "0-1",
+            skills: ["Java", "Cloud Basics", "Databases"],
+            source: "Naukri",
+            postedDaysAgo: 9,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://www.accenture.com/in-en/careers/get-mumbai",
+            description: `Build and support enterprise solutions for clients.\nRotate across modules such as integration and testing.\nGain exposure to cloud platforms and modern tools.\nSuitable for graduates open to consulting environments.`
+          },
+          {
+            id: "JNT-048",
+            title: "Junior Backend Developer",
+            company: "CodeSphere",
+            location: "Remote, India",
+            mode: "Remote",
+            experience: "1-3",
+            skills: ["Node.js", "PostgreSQL", "REST"],
+            source: "LinkedIn",
+            postedDaysAgo: 2,
+            salaryRange: "6–10 LPA",
+            applyUrl: "https://codesphere.in/careers/backend-developer",
+            description: `Build APIs for a developer tooling platform.\nWork closely with founders and senior engineers.\nParticipate in architecture discussions and roadmapping.\nIdeal for developers comfortable in small teams.`
+          },
+          {
+            id: "JNT-049",
+            title: "Frontend Intern",
+            company: "StackRoute Labs",
+            location: "Bengaluru, Karnataka",
+            mode: "Remote",
+            experience: "Fresher",
+            skills: ["React", "JavaScript", "CSS"],
+            source: "Indeed",
+            postedDaysAgo: 4,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://stackroutelabs.com/careers/frontend-intern",
+            description: `Contribute to educational products and dashboards.\nTranslate Figma designs into production-ready code.\nGet feedback from experienced front-end mentors.\nGreat for interns who value feedback loops.`
+          },
+          {
+            id: "JNT-050",
+            title: "QA Intern",
+            company: "Zoho",
+            location: "Chennai, Tamil Nadu",
+            mode: "Onsite",
+            experience: "Fresher",
+            skills: ["Manual Testing", "Automation Basics"],
+            source: "Naukri",
+            postedDaysAgo: 6,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://careers.zoho.com/qa-intern-chennai",
+            description: `Test new features across a suite of SaaS products.\nPrepare test plans, run regression suites, and log issues.\nInteract regularly with developers and support teams.\nSuitable for detail-focused freshers.`
+          },
+          {
+            id: "JNT-051",
+            title: "Data Analyst Intern",
+            company: "CRED",
+            location: "Bengaluru, Karnataka",
+            mode: "Remote",
+            experience: "Fresher",
+            skills: ["SQL", "Python", "Dashboards"],
+            source: "LinkedIn",
+            postedDaysAgo: 3,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://careers.cred.club/data-analyst-intern",
+            description: `Support analytics across growth and risk teams.\nBuild and maintain dashboards with clear metrics.\nWork with senior analysts on deep-dive projects.\nIdeal for interns comfortable with SQL and charts.`
+          },
+          {
+            id: "JNT-052",
+            title: "Java Developer (0-1)",
+            company: "Capgemini",
+            location: "Hyderabad, Telangana",
+            mode: "Hybrid",
+            experience: "0-1",
+            skills: ["Java", "Spring Boot", "Databases"],
+            source: "Indeed",
+            postedDaysAgo: 8,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.capgemini.com/java-developer-hyd",
+            description: `Work on modernizing legacy systems for enterprise clients.\nWrite and maintain Java services and integrations.\nCollaborate with functional consultants and testers.\nGood for developers who enjoy structured work.`
+          },
+          {
+            id: "JNT-053",
+            title: "Python Developer (Fresher)",
+            company: "DeltaStack Analytics",
+            location: "Gurugram, Haryana",
+            mode: "Onsite",
+            experience: "Fresher",
+            skills: ["Python", "Pandas", "APIs"],
+            source: "LinkedIn",
+            postedDaysAgo: 5,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://deltastack.in/careers/python-developer",
+            description: `Build internal tools for data processing.\nWrite clean Python code under senior guidance.\nHelp integrate APIs and manage small services.\nGreat for freshers moving into data engineering.`
+          },
+          {
+            id: "JNT-054",
+            title: "React Developer (1-3)",
+            company: "Amazon India",
+            location: "Bengaluru, Karnataka",
+            mode: "Hybrid",
+            experience: "1-3",
+            skills: ["React", "TypeScript", "Performance"],
+            source: "LinkedIn",
+            postedDaysAgo: 2,
+            salaryRange: "10–18 LPA",
+            applyUrl: "https://www.amazon.jobs/en/jobs/111213/react-developer",
+            description: `Deliver high-quality UI for customer-facing experiences.\nOptimize performance and accessibility of web journeys.\nCollaborate with global teams and product managers.\nIdeal for engineers comfortable in large organizations.`
+          },
+          {
+            id: "JNT-055",
+            title: "SDE Intern",
+            company: "IBM India",
+            location: "Bengaluru, Karnataka",
+            mode: "Hybrid",
+            experience: "Fresher",
+            skills: ["Java", "Cloud", "APIs"],
+            source: "LinkedIn",
+            postedDaysAgo: 1,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://careers.ibm.com/sde-intern-bangalore",
+            description: `Assist teams building cloud-native applications.\nWrite small features, fix bugs, and add tests.\nLearn practices for secure and scalable software.\nGreat internship for students interested in cloud.`
+          },
+          {
+            id: "JNT-056",
+            title: "Graduate Engineer Trainee",
+            company: "TCS",
+            location: "Kolkata, West Bengal",
+            mode: "Onsite",
+            experience: "0-1",
+            skills: ["Java", "Testing", "SQL"],
+            source: "Naukri",
+            postedDaysAgo: 9,
+            salaryRange: "3–5 LPA",
+            applyUrl: "https://careers.tcs.com/get-kolkata",
+            description: `Start as a trainee in a multi-year delivery program.\nRotate across development, support, and testing roles.\nGain domain exposure in BFSI and retail.\nSuitable for graduates seeking stability.`
+          },
+          {
+            id: "JNT-057",
+            title: "Junior Backend Developer",
+            company: "PixelQuotient",
+            location: "Remote, India",
+            mode: "Remote",
+            experience: "1-3",
+            skills: ["Node.js", "MongoDB", "REST"],
+            source: "Indeed",
+            postedDaysAgo: 4,
+            salaryRange: "6–10 LPA",
+            applyUrl: "https://pixelquotient.com/careers/backend-developer",
+            description: `Build APIs for content and marketing platforms.\nContribute to architecture discussions and technical decisions.\nWork directly with clients and designers.\nGreat for engineers comfortable owning features.`
+          },
+          {
+            id: "JNT-058",
+            title: "Frontend Intern",
+            company: "DeltaStack Analytics",
+            location: "Gurugram, Haryana",
+            mode: "Onsite",
+            experience: "Fresher",
+            skills: ["React", "JavaScript", "Charts"],
+            source: "LinkedIn",
+            postedDaysAgo: 6,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://deltastack.in/careers/frontend-intern",
+            description: `Build dashboards and reporting UIs for analytics products.\nImplement charts and filters using modern libraries.\nWork with data analysts to refine requirements.\nIdeal for interns who enjoy data-heavy interfaces.`
+          },
+          {
+            id: "JNT-059",
+            title: "QA Intern",
+            company: "StackRoute Labs",
+            location: "Bengaluru, Karnataka",
+            mode: "Remote",
+            experience: "Fresher",
+            skills: ["Manual Testing", "Automation Basics"],
+            source: "Indeed",
+            postedDaysAgo: 7,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://stackroutelabs.com/careers/qa-intern",
+            description: `Test learning platforms and content authoring tools.\nWork on regression, smoke, and sanity test cycles.\nCollaborate with developers and content teams.\nGood for freshers building a QA foundation.`
+          },
+          {
+            id: "JNT-060",
+            title: "Data Analyst Intern",
+            company: "CodeSphere",
+            location: "Remote, India",
+            mode: "Remote",
+            experience: "Fresher",
+            skills: ["SQL", "Excel", "Reporting"],
+            source: "Naukri",
+            postedDaysAgo: 5,
+            salaryRange: "₹15k–₹40k/month Internship",
+            applyUrl: "https://codesphere.in/careers/data-analyst-intern",
+            description: `Support reporting for SaaS and consulting clients.\nGather requirements, prepare datasets, and build reports.\nShare findings in weekly check-ins with stakeholders.\nIdeal for freshers who enjoy structured analysis.`
+          }
+        ];
+
+        function loadSavedJobIds() {
+          try {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) return new Set();
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) return new Set();
+            return new Set(parsed);
+          } catch (error) {
+            return new Set();
+          }
+        }
+
+        let savedJobIds = loadSavedJobIds();
+
+        function persistSavedJobIds() {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(savedJobIds)));
+          } catch (error) {
+            // ignore storage errors
+          }
+        }
+
+        function isSaved(id) {
+          return savedJobIds.has(id);
+        }
+
+        function toggleSaved(id) {
+          if (savedJobIds.has(id)) {
+            savedJobIds.delete(id);
+          } else {
+            savedJobIds.add(id);
+          }
+          persistSavedJobIds();
+        }
+
+        function getCurrentPath() {
+          const hash = window.location.hash || "#/";
+          const path = hash.replace(/^#/, "");
+          return routes.includes(path) ? path : "/";
+        }
+
+        function updateActiveNav(path) {
+          navLinks.forEach((link) => {
+            const linkPath = link.getAttribute("data-route-link");
+            if (linkPath === path) {
+              link.classList.add("nav__link--active");
+            } else {
+              link.classList.remove("nav__link--active");
+            }
+          });
+        }
+
+        function renderLanding() {
+          mainEl.innerHTML = "";
+
+          const page = document.createElement("section");
+          page.className = "page page--landing";
+
+          const heading = document.createElement("h1");
+          heading.className = "page__heading";
+          heading.textContent = "Stop Missing The Right Jobs.";
+
+          const subtext = document.createElement("p");
+          subtext.className = "page__subtext";
+          subtext.textContent = "Precision-matched job discovery delivered daily at 9AM.";
+
+          const actions = document.createElement("div");
+          actions.className = "page__actions";
+
+          const cta = document.createElement("button");
+          cta.type = "button";
+          cta.className = "button button--primary";
+          cta.textContent = "Start Tracking";
+          cta.addEventListener("click", () => navigate("/settings"));
+
+          actions.appendChild(cta);
+          page.appendChild(heading);
+          page.appendChild(subtext);
+          page.appendChild(actions);
+          mainEl.appendChild(page);
+        }
+
+        function createField(labelText, controlElement) {
+          const field = document.createElement("div");
+          field.className = "field";
+
+          const label = document.createElement("label");
+          label.className = "field__label";
+          label.textContent = labelText;
+
+          controlElement.classList.add("field__control");
+
+          field.appendChild(label);
+          field.appendChild(controlElement);
+          return field;
+        }
+
+        function renderSettings() {
+          mainEl.innerHTML = "";
+
+          const page = document.createElement("section");
+          page.className = "page";
+
+          const heading = document.createElement("h1");
+          heading.className = "page__heading";
+          heading.textContent = "Settings";
+
+          const subtext = document.createElement("p");
+          subtext.className = "page__subtext";
+          subtext.textContent = "Define your preferences. Logic and matching will be added in the next step.";
+
+          const form = document.createElement("form");
+          form.className = "settings-form";
+          form.setAttribute("aria-label", "Job notification preferences");
+
+          const roleInput = document.createElement("input");
+          roleInput.type = "text";
+          roleInput.placeholder = "e.g. Senior Backend Engineer, Staff Designer";
+          form.appendChild(createField("Role keywords", roleInput));
+
+          const locationInput = document.createElement("input");
+          locationInput.type = "text";
+          locationInput.placeholder = "e.g. Bengaluru, Remote India, Hyderabad";
+          form.appendChild(createField("Preferred locations", locationInput));
+
+          const modeSelect = document.createElement("select");
+          ["Select mode", "Remote", "Hybrid", "Onsite"].forEach((optionLabel, index) => {
+            const opt = document.createElement("option");
+            opt.value = index === 0 ? "" : optionLabel;
+            opt.textContent = optionLabel;
+            modeSelect.appendChild(opt);
+          });
+          form.appendChild(createField("Mode", modeSelect));
+
+          const experienceSelect = document.createElement("select");
+          ["Select level", "Fresher", "0-1", "1-3", "3-5"].forEach((optionLabel, index) => {
+            const opt = document.createElement("option");
+            opt.value = index === 0 ? "" : optionLabel;
+            opt.textContent = optionLabel;
+            experienceSelect.appendChild(opt);
+          });
+          form.appendChild(createField("Experience level", experienceSelect));
+
+          page.appendChild(heading);
+          page.appendChild(subtext);
+          page.appendChild(form);
+          mainEl.appendChild(page);
+        }
+
+        function formatDaysAgo(days) {
+          if (days === 0) return "Today";
+          if (days === 1) return "1 day ago";
+          return days + " days ago";
+        }
+
+        function openJobModal(job) {
+          const existing = document.querySelector(".modal-backdrop");
+          if (existing) {
+            existing.remove();
+          }
+
+          const backdrop = document.createElement("div");
+          backdrop.className = "modal-backdrop";
+          backdrop.setAttribute("role", "dialog");
+          backdrop.setAttribute("aria-modal", "true");
+
+          const modal = document.createElement("div");
+          modal.className = "modal";
+
+          const header = document.createElement("div");
+          header.className = "modal__header";
+
+          const titleBlock = document.createElement("div");
+
+          const title = document.createElement("h2");
+          title.className = "modal__title";
+          title.textContent = job.title;
+
+          const subtitle = document.createElement("p");
+          subtitle.className = "modal__subtitle";
+          subtitle.textContent = job.company + " · " + job.location;
+
+          titleBlock.appendChild(title);
+          titleBlock.appendChild(subtitle);
+
+          const closeButton = document.createElement("button");
+          closeButton.type = "button";
+          closeButton.className = "button button--ghost modal__close";
+          closeButton.textContent = "Close";
+
+          header.appendChild(titleBlock);
+          header.appendChild(closeButton);
+
+          const body = document.createElement("div");
+          body.className = "modal__body";
+
+          const description = document.createElement("p");
+          description.className = "modal__description";
+          description.textContent = job.description;
+
+          const skillsWrapper = document.createElement("div");
+          const skillsLabel = document.createElement("div");
+          skillsLabel.className = "field__label";
+          skillsLabel.textContent = "Key skills";
+
+          const skillsList = document.createElement("div");
+          skillsList.className = "skills";
+          job.skills.forEach((skill) => {
+            const item = document.createElement("span");
+            item.className = "skills__item";
+            item.textContent = skill;
+            skillsList.appendChild(item);
+          });
+
+          skillsWrapper.appendChild(skillsLabel);
+          skillsWrapper.appendChild(skillsList);
+
+          body.appendChild(description);
+          body.appendChild(skillsWrapper);
+
+          modal.appendChild(header);
+          modal.appendChild(body);
+          backdrop.appendChild(modal);
+
+          function close() {
+            backdrop.remove();
+            document.removeEventListener("keydown", handleKeydown);
+          }
+
+          function handleKeydown(event) {
+            if (event.key === "Escape") {
+              close();
+            }
+          }
+
+          backdrop.addEventListener("click", (event) => {
+            if (event.target === backdrop) {
+              close();
+            }
+          });
+
+          closeButton.addEventListener("click", close);
+          document.addEventListener("keydown", handleKeydown);
+
+          document.body.appendChild(backdrop);
+        }
+
+        function createJobCard(job) {
+          const card = document.createElement("article");
+          card.className = "job-card";
+
+          const header = document.createElement("div");
+          header.className = "job-card__header";
+
+          const title = document.createElement("h2");
+          title.className = "job-card__title";
+          title.textContent = job.title;
+
+          const company = document.createElement("div");
+          company.className = "job-card__company";
+          company.textContent = job.company;
+
+          header.appendChild(title);
+          header.appendChild(company);
+
+          const meta = document.createElement("div");
+          meta.className = "job-card__meta";
+
+          const locationItem = document.createElement("span");
+          locationItem.className = "job-card__meta-item";
+          locationItem.textContent = job.location + " · " + job.mode;
+
+          const expItem = document.createElement("span");
+          expItem.className = "job-card__meta-item";
+          expItem.textContent = "Experience: " + job.experience + " years";
+
+          const salaryItem = document.createElement("span");
+          salaryItem.className = "job-card__meta-item";
+          salaryItem.textContent = job.salaryRange;
+
+          meta.appendChild(locationItem);
+          meta.appendChild(expItem);
+          meta.appendChild(salaryItem);
+
+          const footer = document.createElement("div");
+          footer.className = "job-card__footer";
+
+          const left = document.createElement("div");
+
+          const sourceBadge = document.createElement("span");
+          sourceBadge.className = "badge badge--source";
+          sourceBadge.textContent = job.source;
+
+          const posted = document.createElement("div");
+          posted.className = "job-card__posted";
+          posted.textContent = formatDaysAgo(job.postedDaysAgo);
+
+          left.appendChild(sourceBadge);
+          left.appendChild(posted);
+
+          const actions = document.createElement("div");
+          actions.className = "job-card__actions";
+
+          const viewButton = document.createElement("button");
+          viewButton.type = "button";
+          viewButton.className = "button button--secondary";
+          viewButton.textContent = "View";
+          viewButton.addEventListener("click", () => openJobModal(job));
+
+          const saveButton = document.createElement("button");
+          saveButton.type = "button";
+          saveButton.className = "button button--secondary";
+
+          function syncSaveButton() {
+            if (isSaved(job.id)) {
+              saveButton.textContent = "Saved";
+            } else {
+              saveButton.textContent = "Save";
+            }
+          }
+
+          syncSaveButton();
+
+          saveButton.addEventListener("click", () => {
+            toggleSaved(job.id);
+            syncSaveButton();
+          });
+
+          const applyButton = document.createElement("button");
+          applyButton.type = "button";
+          applyButton.className = "button button--primary";
+          applyButton.textContent = "Apply";
+          applyButton.addEventListener("click", () => {
+            window.open(job.applyUrl, "_blank", "noopener");
+          });
+
+          actions.appendChild(viewButton);
+          actions.appendChild(saveButton);
+          actions.appendChild(applyButton);
+
+          footer.appendChild(left);
+          footer.appendChild(actions);
+
+          card.appendChild(header);
+          card.appendChild(meta);
+          card.appendChild(footer);
+
+          return card;
+        }
+
+        function applyFilters(jobs, filters) {
+          let result = jobs.slice();
+
+          if (filters.keyword) {
+            const kw = filters.keyword.toLowerCase();
+            result = result.filter(
+              (job) =>
+                job.title.toLowerCase().includes(kw) ||
+                job.company.toLowerCase().includes(kw)
+            );
+          }
+
+          if (filters.location) {
+            result = result.filter((job) => job.location === filters.location);
+          }
+
+          if (filters.mode) {
+            result = result.filter((job) => job.mode === filters.mode);
+          }
+
+          if (filters.experience) {
+            result = result.filter((job) => job.experience === filters.experience);
+          }
+
+          if (filters.source) {
+            result = result.filter((job) => job.source === filters.source);
+          }
+
+          if (filters.sort === "latest") {
+            result.sort((a, b) => a.postedDaysAgo - b.postedDaysAgo);
+          } else if (filters.sort === "oldest") {
+            result.sort((a, b) => b.postedDaysAgo - a.postedDaysAgo);
+          }
+
+          return result;
+        }
+
+        function renderDashboard() {
+          mainEl.innerHTML = "";
+
+          const page = document.createElement("section");
+          page.className = "page";
+
+          const header = document.createElement("div");
+          header.className = "jobs-header";
+
+          const heading = document.createElement("h1");
+          heading.className = "page__heading";
+          heading.textContent = "Dashboard";
+
+          const subtext = document.createElement("p");
+          subtext.className = "page__subtext";
+          subtext.textContent =
+            "Explore a curated set of realistic roles. Matching and digests will be added in the next step.";
+
+          header.appendChild(heading);
+          header.appendChild(subtext);
+
+          const filterBar = document.createElement("div");
+          filterBar.className = "filter-bar";
+
+          const keywordGroup = document.createElement("div");
+          keywordGroup.className = "filter-bar__group";
+          const keywordLabel = document.createElement("div");
+          keywordLabel.className = "filter-bar__label";
+          keywordLabel.textContent = "Keyword";
+          const keywordInput = document.createElement("input");
+          keywordInput.type = "text";
+          keywordInput.placeholder = "Search by title or company";
+          keywordInput.className = "field__control filter-bar__control";
+          keywordGroup.appendChild(keywordLabel);
+          keywordGroup.appendChild(keywordInput);
+
+          function buildSelectGroup(labelText, options) {
+            const group = document.createElement("div");
+            group.className = "filter-bar__group";
+            const label = document.createElement("div");
+            label.className = "filter-bar__label";
+            label.textContent = labelText;
+            const select = document.createElement("select");
+            select.className = "field__control filter-bar__control";
+            options.forEach((opt) => {
+              const option = document.createElement("option");
+              option.value = opt.value;
+              option.textContent = opt.label;
+              select.appendChild(option);
+            });
+            group.appendChild(label);
+            group.appendChild(select);
+            return { group, select };
+          }
+
+          const uniqueLocations = Array.from(new Set(JOBS.map((job) => job.location))).sort();
+          const uniqueModes = Array.from(new Set(JOBS.map((job) => job.mode))).sort();
+          const uniqueExperiences = Array.from(new Set(JOBS.map((job) => job.experience))).sort();
+          const uniqueSources = Array.from(new Set(JOBS.map((job) => job.source))).sort();
+
+          const locationOptions = [
+            { value: "", label: "All locations" },
+            ...uniqueLocations.map((loc) => ({ value: loc, label: loc }))
+          ];
+          const modeOptions = [
+            { value: "", label: "All modes" },
+            ...uniqueModes.map((m) => ({ value: m, label: m }))
+          ];
+          const experienceOptions = [
+            { value: "", label: "All experience" },
+            ...uniqueExperiences.map((e) => ({ value: e, label: e }))
+          ];
+          const sourceOptions = [
+            { value: "", label: "All sources" },
+            ...uniqueSources.map((s) => ({ value: s, label: s }))
+          ];
+          const sortOptions = [
+            { value: "latest", label: "Latest" },
+            { value: "oldest", label: "Oldest" }
+          ];
+
+          const { group: locationGroup, select: locationSelect } = buildSelectGroup(
+            "Location",
+            locationOptions
+          );
+          const { group: modeGroup, select: modeSelect } = buildSelectGroup("Mode", modeOptions);
+          const { group: experienceGroup, select: experienceSelect } = buildSelectGroup(
+            "Experience",
+            experienceOptions
+          );
+          const { group: sourceGroup, select: sourceSelect } = buildSelectGroup(
+            "Source",
+            sourceOptions
+          );
+          const { group: sortGroup, select: sortSelect } = buildSelectGroup(
+            "Sort",
+            sortOptions
+          );
+
+          filterBar.appendChild(keywordGroup);
+          filterBar.appendChild(locationGroup);
+          filterBar.appendChild(modeGroup);
+          filterBar.appendChild(experienceGroup);
+          filterBar.appendChild(sourceGroup);
+          filterBar.appendChild(sortGroup);
+
+          const list = document.createElement("div");
+          list.className = "jobs-list";
+
+          page.appendChild(header);
+          page.appendChild(filterBar);
+          page.appendChild(list);
+          mainEl.appendChild(page);
+
+          const filters = {
+            keyword: "",
+            location: "",
+            mode: "",
+            experience: "",
+            source: "",
+            sort: "latest"
+          };
+
+          function renderJobs() {
+            list.innerHTML = "";
+            const filtered = applyFilters(JOBS, filters);
+
+            if (filtered.length === 0) {
+              const empty = document.createElement("div");
+              empty.className = "empty-state";
+
+              const title = document.createElement("h2");
+              title.className = "empty-state__title";
+              title.textContent = "No roles match these filters.";
+
+              const body = document.createElement("p");
+              body.className = "empty-state__body";
+              body.textContent =
+                "Try widening your search by adjusting keywords or relaxing one of the filters.";
+
+              empty.appendChild(title);
+              empty.appendChild(body);
+              list.appendChild(empty);
+              return;
+            }
+
+            filtered.forEach((job) => {
+              list.appendChild(createJobCard(job));
+            });
+          }
+
+          keywordInput.addEventListener("input", () => {
+            filters.keyword = keywordInput.value.trim();
+            renderJobs();
+          });
+          locationSelect.addEventListener("change", () => {
+            filters.location = locationSelect.value;
+            renderJobs();
+          });
+          modeSelect.addEventListener("change", () => {
+            filters.mode = modeSelect.value;
+            renderJobs();
+          });
+          experienceSelect.addEventListener("change", () => {
+            filters.experience = experienceSelect.value;
+            renderJobs();
+          });
+          sourceSelect.addEventListener("change", () => {
+            filters.source = sourceSelect.value;
+            renderJobs();
+          });
+          sortSelect.addEventListener("change", () => {
+            filters.sort = sortSelect.value || "latest";
+            renderJobs();
+          });
+
+          renderJobs();
+        }
+
+        function renderSaved() {
+          mainEl.innerHTML = "";
+
+          const page = document.createElement("section");
+          page.className = "page";
+
+          const heading = document.createElement("h1");
+          heading.className = "page__heading";
+          heading.textContent = "Saved";
+
+          const subtext = document.createElement("p");
+          subtext.className = "page__subtext";
+          subtext.textContent =
+            "Jobs you mark as Saved will appear here. Matching and digests will be added in the next step.";
+
+          page.appendChild(heading);
+          page.appendChild(subtext);
+
+          const list = document.createElement("div");
+          list.className = "jobs-list";
+
+          const savedIdsArray = Array.from(savedJobIds);
+          const savedJobs = JOBS.filter((job) => savedIdsArray.includes(job.id));
+
+          if (savedJobs.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+
+            const title = document.createElement("h2");
+            title.className = "empty-state__title";
+            title.textContent = "No saved roles yet.";
+
+            const body = document.createElement("p");
+            body.className = "empty-state__body";
+            body.textContent =
+              "When you see roles that look right, mark them as Saved and they will collect here for easy review.";
+
+            empty.appendChild(title);
+            empty.appendChild(body);
+            page.appendChild(empty);
+          } else {
+            savedJobs.forEach((job) => {
+              list.appendChild(createJobCard(job));
+            });
+            page.appendChild(list);
+          }
+
+          mainEl.appendChild(page);
+        }
+
+        function renderSimplePage(title, message) {
+          mainEl.innerHTML = "";
+
+          const page = document.createElement("section");
+          page.className = "page";
+
+          const heading = document.createElement("h1");
+          heading.className = "page__heading";
+          heading.textContent = title;
+
+          const subtext = document.createElement("p");
+          subtext.className = "page__subtext";
+          subtext.textContent = message;
+
+          page.appendChild(heading);
+          page.appendChild(subtext);
+          mainEl.appendChild(page);
+        }
+
+        function renderRoute(path) {
+          let currentPath = routes.includes(path) ? path : "/";
+
+          updateActiveNav(currentPath);
+
+          switch (currentPath) {
+            case "/":
+              renderLanding();
+              break;
+            case "/settings":
+              renderSettings();
+              break;
+            case "/dashboard":
+              renderDashboard();
+              break;
+            case "/saved":
+              renderSaved();
+              break;
+            case "/digest":
+              renderSimplePage(
+                "Digest",
+                "Digests will summarize new roles for you. This section will be built in the next step."
+              );
+              break;
+            case "/proof":
+              renderSimplePage(
+                "Proof",
+                "This page will collect proof artifacts in the next step."
+              );
+              break;
+            default:
+              renderLanding();
+          }
+        }
+
+        function navigate(path) {
+          const targetPath = routes.includes(path) ? path : "/";
+
+          // Hash-based navigation so it works on static hosting and file://
+          if (window.location.hash !== "#" + targetPath) {
+            window.location.hash = targetPath;
+          } else {
+            renderRoute(targetPath);
+          }
+
+          // Close mobile nav if open
+          if (navEl.classList.contains("nav--open")) {
+            navEl.classList.remove("nav--open");
+            navToggle.setAttribute("aria-expanded", "false");
+          }
+        }
+
+        navLinks.forEach((link) => {
+          link.addEventListener("click", (event) => {
+            event.preventDefault();
+            const targetPath = link.getAttribute("data-route-link");
+            navigate(targetPath);
+          });
+        });
+
+        window.addEventListener("hashchange", () => {
+          renderRoute(getCurrentPath());
+        });
+
+        if (navToggle) {
+          navToggle.addEventListener("click", () => {
+            const isOpen = navEl.classList.toggle("nav--open");
+            navToggle.setAttribute("aria-expanded", String(isOpen));
+          });
+        }
+
+        // Initial render
+        renderRoute(getCurrentPath());
+      })();
+    </script>
+  </body>
+  </html>
+
